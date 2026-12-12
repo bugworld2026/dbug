@@ -1,0 +1,8 @@
+node_modules/ 
+lib/ 
+src-gen/ 
+.browser_modules/ 
+*.tsbuildinfo 
+.theia/ 
+dist/ 
+.DS_Store 

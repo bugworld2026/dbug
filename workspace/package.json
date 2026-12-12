@@ -1,0 +1,1 @@
+{"description":"BUGWORLD workspace — DBUG without the e. Bugs are free !!!","license":"Apache-2.0","name":"dbug-workspace","private":true,"scripts":{"build":"yarn workspaces run build"},"version":"1.2.0","volta":{"node":"24.18.0","yarn":"1.22.22"},"workspaces":["theia-blueprint","tiangan-core"]}

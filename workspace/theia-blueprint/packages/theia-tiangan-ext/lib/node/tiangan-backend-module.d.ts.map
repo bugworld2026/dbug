@@ -1,0 +1,1 @@
+{"version":3,"file":"tiangan-backend-module.d.ts","sourceRoot":"","sources":["../../src/node/tiangan-backend-module.ts"],"names":[],"mappings":"AACA,OAAO,EAAE,8BAA8B,EAAE,MAAM,0CAA0C,CAAC;AAC1F,OAAO,KAAK,OAAO,MAAM,SAAS,CAAC;AAGnC,qBACa,wBAAyB,YAAW,8BAA8B;IAC3E,SAAS,CAAC,GAAG,EAAE,OAAO,CAAC,WAAW,GAAG,IAAI;CAiG5C"}

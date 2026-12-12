@@ -1,0 +1,7 @@
+{
+  "name": "tiangan-core-backend",
+  "version": "1.0.0",
+  "theiaPlugin": {
+    "backend": "backend.js"
+  }
+}

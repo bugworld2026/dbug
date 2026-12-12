@@ -1,0 +1,10 @@
+name = "lean_test_001"
+version = "0.1.0"
+defaultTargets = ["lean_test_001"]
+
+[[lean_lib]]
+name = "LeanTest001"
+
+[[lean_exe]]
+name = "lean_test_001"
+root = "Main"

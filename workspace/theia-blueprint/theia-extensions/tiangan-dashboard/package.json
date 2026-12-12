@@ -1,0 +1,34 @@
+{
+  "name": "tiangan-dashboard",
+  "version": "1.0.0",
+  "description": "Tiangan Live Topology and Health Dashboard Widget",
+  "keywords": [
+    "theia-extension"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": ""
+  },
+  "bugs": {
+    "url": ""
+  },
+  "homepage": "",
+  "files": [
+    "lib",
+    "src"
+  ],
+  "dependencies": {
+    "@theia/core": "1.73.1"
+  },
+  "devDependencies": {
+    "rimraf": "^5.0.0",
+    "typescript": "^5.0.0"
+  },
+  "scripts": {
+    "clean": "rimraf lib",
+    "build": "tsc -b",
+    "watch": "tsc -w"
+  },
+  "theiaExtensions": []
+}

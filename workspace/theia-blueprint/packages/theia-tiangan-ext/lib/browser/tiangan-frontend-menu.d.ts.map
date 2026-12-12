@@ -1,0 +1,1 @@
+{"version":3,"file":"tiangan-frontend-menu.d.ts","sourceRoot":"","sources":["../../src/browser/tiangan-frontend-menu.ts"],"names":[],"mappings":"AACA,OAAO,EAAE,gBAAgB,EAAE,iBAAiB,EAAE,MAAM,wBAAwB,CAAC;AAI7E,qBACa,uBAAwB,YAAW,gBAAgB;IAC5D,aAAa,CAAC,KAAK,EAAE,iBAAiB,GAAG,IAAI;CAMhD"}

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BUGWORLD — Agent Dashboard</title>
+<style>
+:root{--bg:#101418;--panel:#1a2027;--border:#33404d;--text:#e6edf3;--muted:#9aa7b4;--accent:#0080FF;--success:#2ea043;--warn:#d29922;--error:#f85149}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;margin:0;padding:20px}
+.container{max-width:1200px;margin:0 auto}.header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:3px solid var(--accent);padding-bottom:12px;margin-bottom:20px}
+h1{margin:0;font-size:1.7em}.ball{display:inline-block;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bfe0ff 0,#0080FF 45%,#005bb5 100%);vertical-align:-3px;margin-right:8px}
+.badge{background:#0d2a4a;padding:6px 14px;border-radius:20px;border:1px solid var(--accent);color:#bfe0ff;font-weight:600}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:0}.tab{padding:10px 18px;cursor:pointer;background:var(--panel);border:1px solid var(--border);border-bottom:none;border-radius:6px 6px 0 0;color:var(--muted)}
+.tab.active{color:var(--text);border-top:3px solid var(--accent);font-weight:700}
+.panel{display:none;background:var(--panel);padding:20px;border:1px solid var(--border);border-radius:0 6px 6px 6px}.panel.active{display:block}
+button{padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600}
+table{width:100%;border-collapse:collapse;margin-top:14px}th,td{padding:10px;text-align:left;border-bottom:1px solid var(--border)}th{color:#bfe0ff}
+.ok{color:var(--success);font-weight:700}.err{color:var(--error);font-weight:700}.warn{color:var(--warn);font-weight:700}.muted{color:var(--muted);font-size:.9em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}.card{background:var(--bg);padding:16px;border:1px solid var(--border);border-radius:8px}.card h3{margin-top:0;color:#bfe0ff}
+pre{background:#0b0e11;padding:14px;border-radius:6px;overflow:auto;border:1px solid var(--border);max-height:320px}
+select{padding:8px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;margin-right:8px}
+footer{margin-top:22px;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header"><h1><span class="ball"></span>BUGWORLD Agent Dashboard</h1><div class="badge">DBUG without the e · Bugs are free !!!</div></div>
+<div class="tabs">
+<div class="tab active" onclick="showTab('services',event)">Services</div>
+<div class="tab" onclick="showTab('governance',event)">Governance</div>
+<div class="tab" onclick="showTab('commands',event)">Commands</div>
+<div class="tab" onclick="showTab('about',event)">About</div>
+</div>
+
+<section id="services" class="panel active">
+<h2>Pre-foundation IPO regime — live services</h2>
+<p class="muted">Only services that exist and work are listed. Stale and not-yet-working services are not shown. Health is checked in your browser against localhost; unreachable simply means not running here.</p>
+<button onclick="fetchServices()">Refresh health</button>
+<table><thead><tr><th>Port</th><th>Service</th><th>Role</th><th>Status</th><th>Detail</th></tr></thead><tbody id="services-body"></tbody></table>
+</section>
+
+<section id="governance" class="panel">
+<h2>Governance — simulated admin roles</h2>
+<div class="grid">
+<div class="card"><h3>Simulated admin roles — Team 272878</h3>
+<table><thead><tr><th>Node</th><th>Role</th><th>Agent</th></tr></thead><tbody>
+<tr><td>-p</td><td>simulated admin role</td><td>admin-p</td></tr>
+<tr><td>-q</td><td>simulated admin role</td><td>admin-q</td></tr>
+<tr><td>-m</td><td>simulated admin role</td><td>admin-m</td></tr>
+</tbody></table>
+<p class="muted">These admin roles are simulated, for Team 272878, until the transition to FIRST FOUNDATION. They are not Team 000000, and not the Dashboard Secret Agents.</p></div>
+<div class="card"><h3>Reserved ports</h3>
+<table><thead><tr><th>Port</th><th>Use</th></tr></thead><tbody>
+<tr><td>2001</td><td>tiangan-core</td></tr>
+<tr><td>2005</td><td>MCP server, canonical after bootstrap (PRIMARY instance)</td></tr>
+<tr><td>2020</td><td>Emergency reserve</td></tr>
+<tr><td>2021–2023</td><td>ELEVATED_dsa_1/2/3 — Dashboard Secret Agents, Team 000000 (FIRST FOUNDATION)</td></tr>
+<tr><td>2024</td><td>ELEVATED_UCI</td></tr>
+<tr><td>2025</td><td>ELEVATED_UBI</td></tr>
+<tr><td>2026</td><td>.bughub orchestrator</td></tr>
+<tr><td>5005</td><td>MCP server at bootstrap, later moves to 2005</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section id="commands" class="panel">
+<h2>Command dispatch</h2>
+<p class="muted">Commands go through the .bughub orchestrator on port 2026. Nothing is sent until you press Dispatch.</p>
+<select id="cmd-agent">
+<option value="tiangan-core">tiangan-core (2001)</option>
+<option value="agent-dashboard">agent-dashboard</option>
+<option value="theia-blueprint">theia-blueprint</option>
+</select>
+<select id="cmd-action"><option>reportHealth</option><option>restart</option><option>flushCache</option><option>runScenario</option></select>
+<button onclick="dispatchCommand()">Dispatch</button>
+<pre id="cmd-log">No commands dispatched.</pre>
+</section>
+
+<section id="about" class="panel">
+<h2>About this dashboard</h2>
+<p>The agent-dashboard service for BUGWORLD, rebuilt clean for BUGWORLD 2027. It reflects the pre-foundation IPO regime: one orchestrator in .bughub, no services in dbug at initialization, one server for the UNELEVATED_UBI node, and a clean structure to build into.</p>
+<p>FIRST FOUNDATION is ATA with one team, and that team must be Team 000000. SECOND FOUNDATION is DOUBLE_ATA: Team 000000 plus any other second team in addition. Until then, admin-p, admin-q and admin-m are simulated admin roles for Team 272878.</p>
+<p>tiangan-core and theia-blueprint are kept — theia-blueprint is one of the few services already working well. Documentation will be updated in workspace/docs; tools folders start empty and clean.</p>
+<p><strong>Bugs are free !!!</strong> No paid plan, no card, no charge. DBUG is spelled without an e.</p>
+</section>
+<footer>BUGWORLD · agent-dashboard · Bugs are free !!!</footer>
+</div>
+<script>
+const SERVICES=[
+{port:2026,name:'bughub-orchestrator',role:'.bughub orchestrator',path:'/bughub/v1/health'},
+{port:5005,name:'mcp-server (bootstrap)',role:'MCP server at bootstrap',path:'/health'},
+{port:2005,name:'mcp-server (canonical)',role:'MCP server, PRIMARY instance',path:'/health'},
+{port:2001,name:'tiangan-core',role:'Core service',path:'/state'},
+{port:2021,name:'ELEVATED_dsa_1',role:'Dashboard Secret Agent, Team 000000',path:'/health'},
+{port:2022,name:'ELEVATED_dsa_2',role:'Dashboard Secret Agent, Team 000000',path:'/health'},
+{port:2023,name:'ELEVATED_dsa_3',role:'Dashboard Secret Agent, Team 000000',path:'/health'}
+];
+function showTab(id,evt){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));evt.target.classList.add('active');document.getElementById(id).classList.add('active');if(id==='services')fetchServices();}
+function fetchServices(){const b=document.getElementById('services-body');b.innerHTML='';for(const s of SERVICES){const r=document.createElement('tr');r.innerHTML=`<td><strong>${s.port}</strong></td><td>${s.name}</td><td>${s.role}</td><td id="st-${s.port}" class="warn">Checking…</td><td id="dt-${s.port}" class="muted">-</td>`;b.appendChild(r);check(s);}}
+async function check(s){const st=document.getElementById('st-'+s.port),dt=document.getElementById('dt-'+s.port);try{const res=await fetch(`http://127.0.0.1:${s.port}${s.path}`);if(!res.ok)throw new Error('HTTP '+res.status);st.textContent='OPERATIONAL';st.className='ok';try{const d=await res.json();dt.textContent=d.status||d.health||'responding';}catch{dt.textContent='responding';}}catch(e){st.textContent='UNREACHABLE';st.className='err';dt.textContent='not running here';}}
+async function dispatchCommand(){const agent=document.getElementById('cmd-agent').value,action=document.getElementById('cmd-action').value,log=document.getElementById('cmd-log');log.textContent='Dispatching via orchestrator (2026)…';try{const res=await fetch('http://127.0.0.1:2026/agents/'+encodeURIComponent(agent)+'/command',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,correlationId:'cmd-'+Date.now(),timestamp:new Date().toISOString()})});log.textContent='Status: '+res.status+'\n'+await res.text();}catch(e){log.textContent='Error: '+e.message+'\nIs the .bughub orchestrator running on port 2026?';}}
+fetchServices();
+</script>
+</body>
+</html>

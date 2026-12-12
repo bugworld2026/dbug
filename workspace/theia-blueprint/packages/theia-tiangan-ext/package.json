@@ -1,0 +1,44 @@
+{
+  "name": "theia-tiangan-ext",
+  "version": "1.0.0",
+  "description": "Tiangan extension for Theia Blueprint",
+  "keywords": [
+    "theia-extension"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": ""
+  },
+  "bugs": {
+    "url": ""
+  },
+  "homepage": "",
+  "files": [
+    "lib",
+    "src"
+  ],
+  "dependencies": {
+    "@theia/core": "latest",
+    "@theia/workspace": "latest",
+    "axios": "^1.6.0"
+  },
+  "devDependencies": {
+    "rimraf": "^5.0.0",
+    "typescript": "^5.0.0"
+  },
+  "scripts": {
+    "clean": "rimraf lib",
+    "build": "tsc -b",
+    "watch": "tsc -w"
+  },
+  "theiaExtensions": [
+    {
+      "frontend": "lib/browser/tiangan-frontend-module",
+      "backend": "lib/node/tiangan-backend-main-module"
+    }
+  ],
+  "volta": {
+    "node": "24.18.0"
+  }
+}

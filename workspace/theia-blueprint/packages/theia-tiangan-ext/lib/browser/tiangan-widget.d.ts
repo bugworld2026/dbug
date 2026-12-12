@@ -1,0 +1,47 @@
+import { ReactWidget } from '@theia/core/lib/browser';
+import * as React from '@theia/core/shared/react';
+export declare const TianganWidgetFactory: unique symbol;
+export declare const TIANGAN_WIDGET_ID = "tiangan-widget";
+export declare class TianganWidget extends ReactWidget {
+    static readonly ID = "tiangan-widget";
+    static readonly LABEL = "Tiangan Control Center";
+    private refreshIntervalId;
+    private refreshRate;
+    private agents;
+    private ecosystemScore;
+    private bugswitchState;
+    private bbcBookData;
+    private ataValidated;
+    private showBbcEditor;
+    private bbcEditorDraft;
+    private editStatus;
+    private selectedSectionId;
+    private sectionEditorContent;
+    private showVersionHistory;
+    private versions;
+    private commandAgent;
+    private commandAction;
+    private commandHistory;
+    private isDispatching;
+    private readonly triadIdentity;
+    private readonly requestTimeoutMs;
+    protected init(): void;
+    protected onActivateRequest(msg: any): void;
+    protected onBeforeDetach(msg: any): void;
+    openOrchestrationPanel(): void;
+    refreshTopology(): Promise<void>;
+    refreshData(): Promise<void>;
+    private fetchWithTimeout;
+    private startAutoRefresh;
+    private stopAutoRefresh;
+    private fetchData;
+    private toggleBugswitch;
+    private openSectionEditor;
+    private closeSectionEditor;
+    private submitSectionEdit;
+    private toggleVersionHistory;
+    private restoreVersion;
+    private dispatchCommand;
+    protected render(): React.ReactNode;
+}
+//# sourceMappingURL=tiangan-widget.d.ts.map

@@ -1,0 +1,140 @@
+.sf-control-panel {
+    padding: 16px;
+    font-family: var(--theia-ui-font-family);
+    color: var(--theia-foreground);
+    background-color: var(--theia-editor-background);
+    height: 100%;
+    overflow-y: auto;
+}
+
+.sf-header {
+    margin-top: 0;
+    border-bottom: 1px solid var(--theia-sideBar-sectionHeaderBorder);
+    padding-bottom: 8px;
+    color: var(--theia-textLink-foreground);
+}
+
+.sf-section {
+    margin-bottom: 20px;
+}
+
+.sf-section h4 {
+    margin-top: 0;
+    margin-bottom: 10px;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--theia-descriptionForeground);
+}
+
+.sf-state-display {
+    margin-bottom: 12px;
+    font-size: 15px;
+}
+
+.state-badge {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+.state-badge.off {
+    background-color: var(--theia-charts-green);
+    color: white;
+}
+
+.state-badge.on {
+    background-color: var(--theia-errorForeground);
+    color: white;
+}
+
+.state-badge.unknown {
+    background-color: var(--theia-disabledForeground);
+    color: white;
+}
+
+.sf-control-row {
+    margin-bottom: 12px;
+}
+
+.sf-checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.sf-button {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background-color 0.2s;
+    margin-right: 8px;
+}
+
+.btn-danger {
+    background-color: var(--theia-errorForeground);
+    color: white;
+}
+.btn-danger:hover { background-color: #d32f2f; }
+
+.btn-success {
+    background-color: var(--theia-charts-green);
+    color: white;
+}
+.btn-success:hover { background-color: #388e3c; }
+
+.btn-secondary {
+    background-color: var(--theia-button-secondaryBackground);
+    color: var(--theia-button-secondaryForeground);
+}
+.btn-secondary:hover { background-color: var(--theia-button-secondaryHoverBackground); }
+
+.sf-divider {
+    border: 0;
+    border-top: 1px solid var(--theia-sideBar-sectionHeaderBorder);
+    margin: 20px 0;
+}
+
+.sf-section-list {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sf-section-item {
+    background-color: var(--theia-editor-inactiveSelectionBackground);
+    border-left: 3px solid var(--theia-textLink-foreground);
+    padding: 10px;
+    margin-bottom: 8px;
+    border-radius: 0 4px 4px 0;
+}
+
+.sf-section-content {
+    margin: 6px 0 0 0;
+    font-size: 12px;
+    color: var(--theia-descriptionForeground);
+}
+
+.sf-message {
+    padding: 10px;
+    border-radius: 4px;
+    margin-bottom: 16px;
+    font-size: 13px;
+}
+
+.sf-message.error {
+    background-color: rgba(255, 0, 0, 0.1);
+    border: 1px solid var(--theia-errorForeground);
+    color: var(--theia-errorForeground);
+}
+
+.sf-message.success {
+    background-color: rgba(0, 255, 0, 0.1);
+    border: 1px solid var(--theia-charts-green);
+    color: var(--theia-charts-green);
+}

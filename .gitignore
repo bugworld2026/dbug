@@ -1,0 +1,41 @@
+# BUGWORLD — DBUG without the e. Bugs are free !!!
+# Nothing behind the memory wall is ever committed.
+
+# Secrets and identity
+.secrets/
+.env
+.env.*
+*.key
+*.pem
+vault*
+bugbase.db
+
+# Runtime and generated state
+*.db
+*.pid
+*.log
+runtime/
+sessions/
+node_modules/
+target/
+lib/
+dist/
+build/
+.next/
+.nx/
+.theia/
+.archive/
+.tmp.driveupload/
+
+# Local tools and OS
+.vs/
+.git/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Build output
+*.msi
+*.exe

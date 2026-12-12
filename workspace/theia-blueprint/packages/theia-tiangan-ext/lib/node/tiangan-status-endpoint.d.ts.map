@@ -1,0 +1,1 @@
+{"version":3,"file":"tiangan-status-endpoint.d.ts","sourceRoot":"","sources":["../../src/node/tiangan-status-endpoint.ts"],"names":[],"mappings":"AACA,OAAO,EAAE,8BAA8B,EAAE,MAAM,0CAA0C,CAAC;AAC1F,OAAO,KAAK,OAAO,MAAM,SAAS,CAAC;AAEnC,qBACa,qBAAsB,YAAW,8BAA8B;IACxE,SAAS,CAAC,GAAG,EAAE,OAAO,CAAC,WAAW,GAAG,IAAI;CAmB5C"}
