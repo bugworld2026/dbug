@@ -8,7 +8,8 @@ DBUG is spelled without an e. This repository is the common shape of a BUGWORLD 
 
 Top-level directories are shape only: `agent`, `alias`, `cassette`, `channel`, `dev`, `forum`, `group`, `id`, `openid`, `space`, `superid`, `team`. Deeper content lives only in `workspace`:
 
-- `workspace/dashboard.html` — the agent-dashboard service page
+- `workspace/dashboard.html` — the agent-dashboard service page; shows the six scenario-two servers (Orchestrator, unelevated UBI, unelevated UCI for `bugworld_project_0` dominant and `bugworld_project_1` subsidiary)
+- `workspace/services/activate-uci-node`, `workspace/services/activate-ubi-node` — pure-JavaScript wrappers (with `_shared`) for the unelevated UCI/UBI MCP servers; modes `materialise` / `activate` / `activate-elevated`. Foundation-stage home: at pre-foundation install the user runs only the executable and does not yet have this folder, so the installer is self-contained (2026-12-18)
 - `workspace/theia-blueprint` — Eclipse Theia blueprint, working well; carries its own Eclipse Public License 2.0 `LICENSE` and `NOTICE.md`, kept untouched
 - `workspace/tiangan-core` — core service, port 2001
 - `workspace/tests/lean_test` — Lean test
