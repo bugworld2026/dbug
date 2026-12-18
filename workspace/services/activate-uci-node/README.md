@@ -3,6 +3,15 @@
 Starts the **unelevated UCI** (Unique Client Identity) MCP server.
 DBUG without the e. Bugs are free !!!
 
+## Staging
+
+These wrappers are the **foundation-stage home** of this logic (transition
+from pre-foundation to first foundation). At pre-foundation install time a
+new user only downloads and runs the executable/installer; they do not yet
+have the dbug folder, so the initialize script is self-contained and
+embeds/materialises the UCI/UBI MCP server logic itself, consistent with
+this design. Nothing at install time depends on this directory existing.
+
 ## Ruling
 
 Douglas, 2026-12-18: the documentation is correct and the installer script
@@ -12,6 +21,24 @@ scenario two **5004 / 5104 / …**. Elevated UCI would bind ending 24
 UCI node is unelevated at the moment. Pre-foundation initialize creates six
 running servers (per instance: Orchestrator, unelevated UBI, unelevated
 UCI); the supervisor starts no canonical services by default.
+
+## Modes
+
+Explicit `--mode` (or `BUGWORLD_NODE_MODE`); default `activate`:
+
+1. `materialise` — create/materialise the MCP server code at `--location`
+   (default `./materialised/<service>/server.js`); binds no port.
+2. `activate` — activate existing code **unelevated** (ending 04 UCI /
+   05 UBI). This is the pre-foundation installer path: materialise, then
+   activate unelevated.
+3. `activate-elevated` — activate an **elevated** MCP server at a
+   completely different location (`--location`, default
+   `./elevated/<service>/server.js`, must exist and must differ from the
+   unelevated location), ending 24 for UCI (5024/5124). Not used at
+   pre-foundation; UCI is unelevated at the moment.
+
+Mode, elevation, location and port are logged on every start; invalid
+modes/locations fail with exit code 2 and bind nothing.
 
 ## Run
 

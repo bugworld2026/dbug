@@ -13,6 +13,8 @@ if (require.main === module) {
     defaultPort: 5005,
     canonicalPort: 2005,
     portEnding: 5,
+    elevatedDefaultPort: 5025,
+    elevatedCanonicalPort: 2025,
     envPort: 'BUGWORLD_UBI_PORT',
   });
 }

@@ -14,6 +14,8 @@ if (require.main === module) {
     defaultPort: 5004,
     canonicalPort: 2004,
     portEnding: 4,
+    elevatedDefaultPort: 5024,
+    elevatedCanonicalPort: 2024,
     envPort: 'BUGWORLD_UCI_PORT',
   });
 }

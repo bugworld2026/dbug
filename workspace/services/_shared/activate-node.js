@@ -14,6 +14,7 @@
  */
 const http = require('node:http');
 const fs = require('node:fs');
+const path = require('node:path');
 
 function parseArgs(argv) {
   const out = {};
@@ -25,6 +26,10 @@ function parseArgs(argv) {
     else if (a.startsWith('--port=')) out.port = Number(a.slice(7));
     else if (a.startsWith('--host=')) out.host = a.slice(7);
     else if (a.startsWith('--instance=')) out.instance = a.slice(11);
+    else if (a === '--mode') out.mode = argv[++i];
+    else if (a.startsWith('--mode=')) out.mode = a.slice(7);
+    else if (a === '--location') out.location = argv[++i];
+    else if (a.startsWith('--location=')) out.location = a.slice(11);
   }
   return out;
 }
@@ -38,10 +43,44 @@ function parseArgs(argv) {
  * @param {number} cfg.portEnding   4 for UCI, 5 for UBI
  * @param {string} cfg.envPort      node-specific env var name
  */
+const MODES = ['materialise', 'activate', 'activate-elevated'];
+
+function materialise(cfg, location, elevation) {
+  // Write a self-contained copy of this activation logic plus the node
+  // config to `location`. Creates code only; binds no port.
+  const shared = fs.readFileSync(__filename, 'utf8').replace(/module\.exports.*$/s, '');
+  const code = shared + "\nactivateNode(" + JSON.stringify(cfg) + ");\n";
+  fs.mkdirSync(path.dirname(location), { recursive: true });
+  fs.writeFileSync(location, code);
+  console.log(JSON.stringify({ event: 'materialised', service: cfg.service, node: cfg.node, mode: 'materialise', elevation, location }));
+  return location;
+}
+
 function activateNode(cfg) {
   const args = parseArgs(process.argv.slice(2));
+  const mode = args.mode || process.env.BUGWORLD_NODE_MODE || 'activate';
+  if (!MODES.includes(mode)) {
+    console.error(JSON.stringify({ event: 'error', service: cfg.service, message: `Invalid --mode '${mode}'. Use materialise, activate or activate-elevated.` }));
+    process.exitCode = 2;
+    return null;
+  }
+  const elevation = mode === 'activate-elevated' ? 'elevated' : 'unelevated';
+  const defaultLocation = path.join(process.cwd(), elevation === 'elevated' ? 'elevated' : 'materialised', cfg.service, 'server.js');
+  const location = args.location || process.env.BUGWORLD_NODE_LOCATION || defaultLocation;
+  if (mode === 'materialise') { materialise(cfg, location, elevation); return null; }
+  if (mode === 'activate-elevated') {
+    const unelevatedLocation = path.join(process.cwd(), 'materialised', cfg.service, 'server.js');
+    if (path.resolve(location) === path.resolve(unelevatedLocation)) {
+      console.error(JSON.stringify({ event: 'error', service: cfg.service, mode, message: 'Elevated location must be completely different from the unelevated location.' }));
+      process.exitCode = 2; return null;
+    }
+    if (!fs.existsSync(location)) {
+      console.error(JSON.stringify({ event: 'error', service: cfg.service, mode, location, message: 'Elevated server code does not exist at location; materialise it there first.' }));
+      process.exitCode = 2; return null;
+    }
+  }
   const port = Number(
-    args.port || process.env[cfg.envPort] || process.env.BUGWORLD_NODE_PORT || cfg.defaultPort
+    args.port || process.env[cfg.envPort] || process.env.BUGWORLD_NODE_PORT || (elevation === 'elevated' ? cfg.elevatedDefaultPort : cfg.defaultPort)
   );
   const host = args.host || process.env.BUGWORLD_NODE_HOST || '127.0.0.1';
   const instance = args.instance || process.env.BUGWORLD_INSTANCE || 'bugworld_project_0';
@@ -53,7 +92,7 @@ function activateNode(cfg) {
     status: 'ok',
     service: cfg.service,
     node: cfg.node,
-    elevation: 'unelevated',
+    elevation, mode, location,
     phase: 'pre-foundation',
     host,
     port,
