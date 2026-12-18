@@ -69,3 +69,13 @@ this wrapper only binds and answers. Shared logic lives in
 heartbeat or shutdown behaviour. Manifest-friendly metadata is in
 `package.json` under `bugworld`, for `services_manifest.json` (Bug World
 branch of sessions, inside `config`, written at install time).
+
+Boss heartbeat (2026-12-18): at startup this server pings its boss
+Orchestrator (`POST /bughub/v1/mcp-servers/heartbeat`, event
+`register`) and heartbeats every `BUGWORLD_HEARTBEAT_SECONDS`
+(default 15; stale after 45s, offline after 60s, one
+row per service overwritten each beat, transitions only logged);
+the Orchestrator records last-seen/status in that
+Bug World's `.bughub` bugbase.db. Boss address from
+`BUGWORLD_ORCHESTRATOR_URL` or `BUGWORLD_ORCHESTRATOR_PORT`.
+Health/MCP responses carry CORS headers for the dashboard.

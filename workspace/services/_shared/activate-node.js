@@ -98,19 +98,44 @@ function activateNode(cfg) {
     port,
     canonical_port: cfg.canonicalPort,
     port_ending: cfg.portEnding,
+    port_ending_label: String(cfg.portEnding).padStart(2, '0'),
     instance,
+    instance_id: process.env.BUGWORLD_INSTANCE_ID || null,
+    guid_ba: process.env.GUID_BA || null,
+    guid_ca: process.env.GUID_CA || null,
     pid: process.pid,
     started_at: startedAt,
     uptime_seconds: Math.round(process.uptime()),
   });
 
+  // Boss registration ping + heartbeat (Douglas ruling 2026-12-18):
+  // ping the boss Orchestrator at startup so it is aware this server
+  // exists, then heartbeat every BUGWORLD_HEARTBEAT_SECONDS (default
+  // 10); recorded in that Bug World's .bughub bugbase.db.
+  const bossBase = process.env.BUGWORLD_ORCHESTRATOR_URL
+    || (process.env.BUGWORLD_ORCHESTRATOR_PORT
+        ? `http://127.0.0.1:${process.env.BUGWORLD_ORCHESTRATOR_PORT}` : null);
+  const pingBoss = async (event) => {
+    if (!bossBase) return;
+    try {
+      await fetch(`${bossBase}/bughub/v1/mcp-servers/heartbeat`, {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ ...identity(), event, health: 'ok',
+          server_key: `${cfg.node}:${port}` }) });
+    } catch { /* heartbeat must never stop serving */ }
+  };
+
   const server = http.createServer((req, res) => {
+    const cors = { 'access-control-allow-origin': '*',
+      'access-control-allow-methods': 'GET, POST, OPTIONS',
+      'access-control-allow-headers': 'Content-Type' };
     const send = (code, obj) => {
       const body = JSON.stringify(obj);
-      res.writeHead(code, { 'content-type': 'application/json', 'content-length': Buffer.byteLength(body) });
+      res.writeHead(code, { 'content-type': 'application/json', 'content-length': Buffer.byteLength(body), ...cors });
       res.end(body);
     };
     const url = new URL(req.url || '/', `http://${host}:${port}`);
+    if (req.method === 'OPTIONS') { res.writeHead(204, cors); res.end(); return; }
     if (req.method === 'GET' && (url.pathname === '/health' || url.pathname === '/')) {
       send(200, identity());
       return;
@@ -150,6 +175,9 @@ function activateNode(cfg) {
     if (pidFile) { try { fs.writeFileSync(pidFile, String(process.pid)); } catch { /* non-fatal */ } }
     writeHeartbeat();
     if (heartbeatFile) heartbeatTimer = setInterval(writeHeartbeat, 2000);
+    pingBoss('register');
+    const hbSeconds = Number(process.env.BUGWORLD_HEARTBEAT_SECONDS || 15);
+    setInterval(() => pingBoss('heartbeat'), (hbSeconds > 0 ? hbSeconds : 15) * 1000).unref();
     console.log(JSON.stringify({ event: 'listening', ...identity() }));
   });
   server.on('error', (err) => {
