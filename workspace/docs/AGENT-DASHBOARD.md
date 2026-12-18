@@ -12,3 +12,13 @@ Tabs: Services, Governance, Commands, About.
 Only services that exist and work are listed. Stale and not-yet-working services are not shown.
 
 Bugs are free !!!
+
+Dashboard (Douglas, 2026-12-18): the installer embeds
+`dbug/workspace/dashboard.html` and materialises it into **every**
+instance (`bugworld_project_0/dbug/workspace/dashboard.html` and
+`bugworld_project_1/dbug/workspace/dashboard.html`; root pair likewise),
+so a new user needs no dbug folder first. After install the first two
+dashboard pages are opened in the user's default browser
+(`xdg-open`/`open` on Linux/macOS, `Start-Process` in the PS1 mirror).
+`--no-open` / `-NoOpen` (or `BUGWORLD_NO_OPEN=1`) skips opening;
+headless/no-display and browser failures never fail the install.
