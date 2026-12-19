@@ -4,6 +4,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BUGWORLD — Agent Dashboard</title>
+<!--
+  BUGWORLD Agent Dashboard — pre-foundation, scenario two.
+  Douglas ruling 2026-12-18 (modular design): each project's page
+  shows ONLY its own three servers — Bughub Orchestrator, unelevated
+  UBI MCP, unelevated UCI MCP — 3 of 3. The installer injects this
+  instance's config (name, role, ports, sibling link) at install;
+  the default below is bugworld_project_0 dominant. UCI unelevated
+  ending 04 (elevated ending 24 NOT started in pre-foundation).
+  Standalone single file, no external dependencies: Bugs are free !!!
+  DBUG is spelled without an e.
+
+  CORS note: health is polled from the browser. If a server sends no
+  CORS headers, a normal fetch is blocked even though the server is
+  up, so each check falls back to a no-cors "opaque" probe: a live
+  port answers opaquely (shown ONLINE, detail notes CORS), a dead
+  port rejects (shown UNREACHABLE). Adding
+  Access-Control-Allow-Origin to the health endpoints would let the
+  dashboard read the JSON detail directly.
+-->
 <style>
 :root{--bg:#101418;--panel:#1a2027;--border:#33404d;--text:#e6edf3;--muted:#9aa7b4;--accent:#0080FF;--success:#2ea043;--warn:#d29922;--error:#f85149}
 *{box-sizing:border-box}body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;margin:0;padding:20px}
@@ -20,6 +39,18 @@ table{width:100%;border-collapse:collapse;margin-top:14px}th,td{padding:10px;tex
 pre{background:#0b0e11;padding:14px;border-radius:6px;overflow:auto;border:1px solid var(--border);max-height:320px}
 select{padding:8px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;margin-right:8px}
 footer{margin-top:22px;color:var(--muted);text-align:center}
+.project{margin-top:22px}.project h3{margin:0 0 4px;color:#bfe0ff}
+.tag{display:inline-block;padding:2px 10px;border-radius:12px;border:1px solid var(--accent);color:#bfe0ff;font-size:.8em;font-weight:700;vertical-align:2px;margin-left:8px}
+.tag.sub{border-color:var(--border);color:var(--muted)}
+.servers{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:12px}
+.server{background:var(--bg);padding:16px;border:1px solid var(--border);border-radius:8px}
+.server h4{margin:0 0 6px;font-size:1.05em}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--warn);vertical-align:-1px;margin-right:8px}
+.dot.online{background:var(--success)}.dot.unreachable{background:var(--error)}
+.port{font-size:1.6em;font-weight:800;color:#bfe0ff}
+.meta{color:var(--muted);font-size:.9em;line-height:1.55;margin-top:8px}
+.summary{font-size:1.05em;margin:10px 0}
+.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}
 </style>
 </head>
 <body>
@@ -33,10 +64,24 @@ footer{margin-top:22px;color:var(--muted);text-align:center}
 </div>
 
 <section id="services" class="panel active">
-<h2>Pre-foundation IPO regime — live services</h2>
-<p class="muted">Only services that exist and work are listed. Stale and not-yet-working services are not shown. Health is checked in your browser against localhost; unreachable simply means not running here.</p>
-<button onclick="fetchServices()">Refresh health</button>
-<table><thead><tr><th>Port</th><th>Service</th><th>Role</th><th>Status</th><th>Detail</th></tr></thead><tbody id="services-body"></tbody></table>
+<h2 id="services-heading">Pre-foundation IPO regime — this project's three servers</h2>
+<p class="muted" id="services-intro">This page shows only the three servers running from this project.</p>
+<div class="summary" id="summary">Checking the three servers…</div>
+<p class="muted" id="sibling-link"></p>
+<div class="controls">
+<button onclick="pollAll()">Refresh now</button>
+<label class="muted">Auto-refresh
+<select id="interval" onchange="setIntervalMs(this.value)">
+<option value="0">off</option>
+<option value="2000">every 2 seconds</option>
+<option value="5000" selected>every 5 seconds</option>
+<option value="15000">every 15 seconds</option>
+<option value="60000">every 60 seconds</option>
+</select></label>
+<span class="muted" id="last-checked">Last checked: —</span>
+</div>
+<div id="projects"></div>
+<p class="muted" style="margin-top:18px">Elevated UCI (ending 24) and the canonical services are not started in pre-foundation — the supervisor check starts none of them by default. services_manifest.json, in the Bug World branch of sessions under config, records which services are available as foundation stages arrive.</p>
 </section>
 
 <section id="governance" class="panel">
@@ -52,20 +97,20 @@ footer{margin-top:22px;color:var(--muted);text-align:center}
 <div class="card"><h3>Reserved ports</h3>
 <table><thead><tr><th>Port</th><th>Use</th></tr></thead><tbody>
 <tr><td>2001</td><td>tiangan-core</td></tr>
-<tr><td>2005</td><td>MCP server, canonical after bootstrap (PRIMARY instance)</td></tr>
+<tr><td>2004</td><td>UNELEVATED_UCI, canonical (scenario two: 5004 / 5104)</td></tr>
+<tr><td>2005</td><td>UNELEVATED_UBI, canonical (scenario two: 5005 / 5105)</td></tr>
 <tr><td>2020</td><td>Emergency reserve</td></tr>
 <tr><td>2021–2023</td><td>ELEVATED_dsa_1/2/3 — Dashboard Secret Agents, Team 000000 (FIRST FOUNDATION)</td></tr>
-<tr><td>2024</td><td>ELEVATED_UCI</td></tr>
+<tr><td>2024</td><td>ELEVATED_UCI (scenario two: 5024 / 5124 — not started in pre-foundation)</td></tr>
 <tr><td>2025</td><td>ELEVATED_UBI</td></tr>
-<tr><td>2026</td><td>.bughub orchestrator</td></tr>
-<tr><td>5005</td><td>MCP server at bootstrap, later moves to 2005</td></tr>
+<tr><td>2026</td><td>.bughub orchestrator, canonical (scenario two: 5026 dominant / 5126 subsidiary)</td></tr>
 </tbody></table></div>
 </div>
 </section>
 
 <section id="commands" class="panel">
 <h2>Command dispatch</h2>
-<p class="muted">Commands go through the .bughub orchestrator on port 2026. Nothing is sent until you press Dispatch.</p>
+<p class="muted" id="commands-intro">Commands go through the dominant Bughub Orchestrator. Nothing is sent until you press Dispatch.</p>
 <select id="cmd-agent">
 <option value="tiangan-core">tiangan-core (2001)</option>
 <option value="agent-dashboard">agent-dashboard</option>
@@ -78,28 +123,96 @@ footer{margin-top:22px;color:var(--muted);text-align:center}
 
 <section id="about" class="panel">
 <h2>About this dashboard</h2>
-<p>The agent-dashboard service for BUGWORLD, rebuilt clean for BUGWORLD 2027. It reflects the pre-foundation IPO regime: one orchestrator in .bughub, no services in dbug at initialization, one server for the UNELEVATED_UBI node, and a clean structure to build into.</p>
-<p>FIRST FOUNDATION is ATA with one team, and that team must be Team 000000. SECOND FOUNDATION is DOUBLE_ATA: Team 000000 plus any other second team in addition. Until then, admin-p, admin-q and admin-m are simulated admin roles for Team 272878.</p>
-<p>tiangan-core and theia-blueprint are kept — theia-blueprint is one of the few services already working well. Documentation will be updated in workspace/docs; tools folders start empty and clean.</p>
+<p id="about-intro">The agent-dashboard service for BUGWORLD.</p>
+<p>Pre-foundation leads deterministically to FIRST FOUNDATION, then SECOND FOUNDATION. FIRST FOUNDATION is ATA with one team, and that team must be Team 000000. SECOND FOUNDATION is DOUBLE_ATA: Team 000000 plus any other second team in addition. Until then, admin-p, admin-q and admin-m are simulated admin roles for Team 272878, and the supervisor starts none of the canonical services by default.</p>
 <p><strong>Bugs are free !!!</strong> No paid plan, no card, no charge. DBUG is spelled without an e.</p>
 </section>
 <footer>BUGWORLD · agent-dashboard · Bugs are free !!!</footer>
 </div>
 <script>
-const SERVICES=[
-{port:2026,name:'bughub-orchestrator',role:'.bughub orchestrator',path:'/bughub/v1/health'},
-{port:5005,name:'mcp-server (bootstrap)',role:'MCP server at bootstrap',path:'/health'},
-{port:2005,name:'mcp-server (canonical)',role:'MCP server, PRIMARY instance',path:'/health'},
-{port:2001,name:'tiangan-core',role:'Core service',path:'/state'},
-{port:2021,name:'ELEVATED_dsa_1',role:'Dashboard Secret Agent, Team 000000',path:'/health'},
-{port:2022,name:'ELEVATED_dsa_2',role:'Dashboard Secret Agent, Team 000000',path:'/health'},
-{port:2023,name:'ELEVATED_dsa_3',role:'Dashboard Secret Agent, Team 000000',path:'/health'}
-];
-function showTab(id,evt){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));evt.target.classList.add('active');document.getElementById(id).classList.add('active');if(id==='services')fetchServices();}
-function fetchServices(){const b=document.getElementById('services-body');b.innerHTML='';for(const s of SERVICES){const r=document.createElement('tr');r.innerHTML=`<td><strong>${s.port}</strong></td><td>${s.name}</td><td>${s.role}</td><td id="st-${s.port}" class="warn">Checking…</td><td id="dt-${s.port}" class="muted">-</td>`;b.appendChild(r);check(s);}}
-async function check(s){const st=document.getElementById('st-'+s.port),dt=document.getElementById('dt-'+s.port);try{const res=await fetch(`http://127.0.0.1:${s.port}${s.path}`);if(!res.ok)throw new Error('HTTP '+res.status);st.textContent='OPERATIONAL';st.className='ok';try{const d=await res.json();dt.textContent=d.status||d.health||'responding';}catch{dt.textContent='responding';}}catch(e){st.textContent='UNREACHABLE';st.className='err';dt.textContent='not running here';}}
-async function dispatchCommand(){const agent=document.getElementById('cmd-agent').value,action=document.getElementById('cmd-action').value,log=document.getElementById('cmd-log');log.textContent='Dispatching via orchestrator (2026)…';try{const res=await fetch('http://127.0.0.1:2026/agents/'+encodeURIComponent(agent)+'/command',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,correlationId:'cmd-'+Date.now(),timestamp:new Date().toISOString()})});log.textContent='Status: '+res.status+'\n'+await res.text();}catch(e){log.textContent='Error: '+e.message+'\nIs the .bughub orchestrator running on port 2026?';}}
-fetchServices();
+'use strict';
+/* Per-project config injected by the installer (Douglas, 2026-12-18):
+   this page shows ONLY this project's three servers. */
+const DASHBOARD_CONFIG=/*BUGWORLD_CONFIG_START*/{"name":"bugworld_project_0","role":"dominant","orchestratorPort":5026,"ubiPort":5005,"uciPort":5004,"dominantOrchestratorPort":5026,"siblingName":"bugworld_project_1","siblingHref":"../../bugworld_project_1/dbug/workspace/dashboard.html"}/*BUGWORLD_CONFIG_END*/;
+const CFG=DASHBOARD_CONFIG;
+const PROJECT={name:CFG.name,role:CFG.role,
+ note:CFG.role==='dominant'?'Dominant instance — its Orchestrator holds GUID_A and allocates ports.':'Subsidiary instance — defers to the dominant Orchestrator for port allocation.',
+ servers:[
+  {key:'orch',name:'Bughub Orchestrator',node:'.bughub',elevation:'orchestrator',port:CFG.orchestratorPort,path:'/bughub/v1/health'},
+  {key:'ubi',name:'UBI MCP server',node:'UBI node',elevation:'unelevated',port:CFG.ubiPort,path:'/health'},
+  {key:'uci',name:'UCI MCP server',node:'UCI node (client)',elevation:'unelevated',port:CFG.uciPort,path:'/health'}
+ ]};
+const PROJECTS=[PROJECT];
+const ALL=PROJECT.servers.map(s=>({...s,project:PROJECT.name,projectRole:PROJECT.role}));
+document.title='BUGWORLD — '+CFG.name+' Dashboard';
+document.getElementById('services-heading').textContent='Pre-foundation IPO regime — '+CFG.name+' ('+CFG.role+'), its three servers';
+document.getElementById('services-intro').textContent='Modular design: this page shows only the three servers running from '+CFG.name+' — Bughub Orchestrator, unelevated UBI MCP and unelevated UCI MCP. Health is checked in your browser against 127.0.0.1; UNREACHABLE simply means that server is not running here.';
+if(CFG.siblingHref){document.getElementById('sibling-link').innerHTML='Sibling project: <a href="'+CFG.siblingHref+'" style="color:#bfe0ff">'+(CFG.siblingName||'sibling dashboard')+' dashboard</a> — its own page shows its own three servers.';}
+document.getElementById('commands-intro').textContent='Commands go through the dominant Bughub Orchestrator on port '+CFG.dominantOrchestratorPort+'. Nothing is sent until you press Dispatch.';
+document.getElementById('about-intro').textContent='The agent-dashboard service for BUGWORLD, showing '+CFG.name+' ('+CFG.role+') only: its Bughub Orchestrator, unelevated UBI MCP server and unelevated UCI MCP server — three servers, live on the Services tab. The sibling project has its own dashboard page for its own three.';
+const state={}; // key -> {status:'checking'|'online'|'unreachable',detail,checkedAt,ms}
+let timer=null;
+
+function render(){
+ const host=document.getElementById('projects');host.innerHTML='';
+ for(const p of PROJECTS){
+  const sec=document.createElement('div');sec.className='project';
+  sec.innerHTML=`<h3>${p.name}<span class="tag${p.role==='subsidiary'?' sub':''}">${p.role.toUpperCase()}</span></h3><div class="muted">${p.note}</div>`;
+  const grid=document.createElement('div');grid.className='servers';
+  for(const s of p.servers){
+   const st=state[s.key]||{status:'checking',detail:'checking…'};
+   const label=st.status==='online'?'ONLINE':st.status==='unreachable'?'UNREACHABLE':'CHECKING…';
+   const cls=st.status==='online'?'ok':st.status==='unreachable'?'err':'warn';
+   const card=document.createElement('div');card.className='server';card.id='card-'+s.key;
+   card.innerHTML=`<h4><span class="dot ${st.status}"></span>${s.name}</h4>
+    <div class="port">${s.port}</div>
+    <div class="${cls}">${label}</div>
+    <div class="meta">${s.node} · ${s.elevation}<br>${p.name} (${p.role})<br>GET 127.0.0.1:${s.port}${s.path}<br>${st.detail||''}${st.checkedAt?`<br>Checked ${st.checkedAt}${st.ms!=null?` · ${st.ms} ms`:''}`:''}</div>`;
+   grid.appendChild(card);
+  }
+  sec.appendChild(grid);host.appendChild(sec);
+ }
+ const online=ALL.filter(s=>(state[s.key]||{}).status==='online').length;
+ const done=ALL.filter(s=>state[s.key]&&state[s.key].status!=='checking').length;
+ document.getElementById('summary').innerHTML=done<ALL.length
+  ?`Checking the three servers… (${done} of 3 answered)`
+  :`<strong class="${online===3?'ok':online>0?'warn':'err'}">${online} of 3 servers online</strong> <span class="muted">for ${CFG.name}</span>`;
+}
+async function probe(url,opts,timeoutMs){
+ const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),timeoutMs);
+ try{return await fetch(url,{...opts,signal:ctrl.signal,cache:'no-store'});}
+ finally{clearTimeout(t);}
+}
+async function check(s){
+ const started=performance.now();const url=`http://127.0.0.1:${s.port}${s.path}`;
+ const finish=(status,detail)=>{state[s.key]={status,detail,checkedAt:new Date().toLocaleTimeString('en-GB'),ms:Math.round(performance.now()-started)};render();};
+ try{
+  const res=await probe(url,{},2500);
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  let detail='responding';
+  try{const d=await res.json();detail=d.status||d.health||d.service||'responding';}catch(e){/* non-JSON health is still a response */}
+  finish('online',detail);
+ }catch(e){
+  /* CORS fallback: a live server without CORS headers blocks the
+     readable fetch above, but an opaque no-cors probe still resolves.
+     A dead port rejects both. */
+  try{await probe(url,{mode:'no-cors'},2500);finish('online','responding (opaque — no CORS headers)');}
+  catch(e2){finish('unreachable','not running here');}
+ }
+}
+async function pollAll(){
+ for(const s of ALL)if(!state[s.key])state[s.key]={status:'checking',detail:'checking…'};
+ render();
+ await Promise.all(ALL.map(check));
+ document.getElementById('last-checked').textContent='Last checked: '+new Date().toLocaleTimeString('en-GB');
+}
+function setIntervalMs(v){
+ if(timer)clearInterval(timer);timer=null;
+ const ms=parseInt(v,10);if(ms>0)timer=setInterval(pollAll,ms);
+}
+function showTab(id,evt){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));evt.target.classList.add('active');document.getElementById(id).classList.add('active');if(id==='services')pollAll();}
+async function dispatchCommand(){const agent=document.getElementById('cmd-agent').value,action=document.getElementById('cmd-action').value,log=document.getElementById('cmd-log');log.textContent='Dispatching via dominant orchestrator ('+CFG.dominantOrchestratorPort+')…';try{const res=await fetch('http://127.0.0.1:'+CFG.dominantOrchestratorPort+'/agents/'+encodeURIComponent(agent)+'/command',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,correlationId:'cmd-'+Date.now(),timestamp:new Date().toISOString()})});log.textContent='Status: '+res.status+'\n'+await res.text();}catch(e){log.textContent='Error: '+e.message+'\nIs the dominant Bughub Orchestrator running on port 5026?';}}
+render();pollAll();setIntervalMs(document.getElementById('interval').value);
 </script>
 </body>
 </html>
